@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1797506312970,
+    "firstName": "Amit",
+    "lastName": "Sharma",
+    "email": "amit@gmail.com",
+    "phone": "9876543210",
+    "city": "Pune",
+    "interestedProject": "ABC Green Valley",
+    "propertyType": "2 BHK",
+    "budget": "65 Lakhs",
+    "leadSource": "Web",
+    "message": "Interested in site visit",
+    "submittedAt": "2026-12-17T11:18:32.971Z"
+  }
+]
