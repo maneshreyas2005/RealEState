@@ -37,7 +37,7 @@ async function salesforceRequest(options) {
   const config = {
     ...options,
     // Use instanceUrl from Salesforce OAuth, not SF_LOGIN_URL
-    url: instanceUrl + options.urlPath,
+    url: buildApiUrl(instanceUrl, options.urlPath),
     headers: {
       ...(options.headers || {}),
       Authorization: `Bearer ${accessToken}`,
