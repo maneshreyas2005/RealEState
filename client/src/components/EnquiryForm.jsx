@@ -1,8 +1,23 @@
 import { useState, useCallback } from 'react';
 
-const PROJECTS = ['ABC Green Valley'];
-const PROPERTY_TYPES = ['2 BHK', '3 BHK'];
-const BUDGETS = ['Below 65 Lakhs', '65 Lakhs', '65 Lakhs - 1 Crore', 'Above 1 Crore'];
+const PROJECTS = [
+  'ABC Green Valley',
+  'ABC Sunrise Heights',
+  'ABC Royal Residency',
+  'ABC Skyline Towers',
+  'ABC Meadows',
+  'ABC Elite Apartments',
+];
+const PROPERTY_TYPES = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Studio', 'Villa', 'Penthouse'];
+const BUDGETS = [
+  'Below 30 Lakhs',
+  '30 Lakhs - 50 Lakhs',
+  '50 Lakhs - 70 Lakhs',
+  '70 Lakhs - 1 Crore',
+  '1 Crore - 2 Crore',
+  'Above 2 Crore',
+];
+const LEAD_SOURCES = ['Web', 'Phone', 'Walk-in', 'Referral', 'Social Media', 'Email Campaign', 'Other'];
 
 /**
  * Generates a UUID v4 string for enquiry idempotency.
@@ -49,7 +64,7 @@ export default function EnquiryForm({ onSuccess }) {
     city: 'Pune',
     interestedProject: 'ABC Green Valley',
     propertyType: '2 BHK',
-    budget: '65 Lakhs',
+    budget: '50 Lakhs - 70 Lakhs',
     leadSource: 'Web',
     message: '',
   });
@@ -268,13 +283,19 @@ export default function EnquiryForm({ onSuccess }) {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Lead Source</label>
-              <input
-                type="text"
+              <select
                 name="leadSource"
                 value={formData.leadSource}
-                readOnly
-                className="input-field bg-gray-100 text-gray-500"
-              />
+                onChange={handleChange}
+                className={`input-field ${errors.leadSource ? 'border-red-500 focus:ring-red-500' : ''}`}
+              >
+                {LEAD_SOURCES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              {errors.leadSource && <p className="text-red-500 text-xs mt-1">{errors.leadSource}</p>}
             </div>
           </div>
 
@@ -312,7 +333,7 @@ export default function EnquiryForm({ onSuccess }) {
                     city: 'Pune',
                     interestedProject: 'ABC Green Valley',
                     propertyType: '2 BHK',
-                    budget: '65 Lakhs',
+                    budget: '50 Lakhs - 70 Lakhs',
                     leadSource: 'Web',
                     message: '',
                   });
