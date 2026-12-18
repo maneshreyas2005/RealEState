@@ -108,7 +108,8 @@ export default function EnquiryForm({ onSuccess }) {
     setSubmitStatus(null);
 
     try {
-      const response = await fetch('/api/enquiries', {
+      const API_BASE = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${API_BASE}/api/enquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, enquiryId })
