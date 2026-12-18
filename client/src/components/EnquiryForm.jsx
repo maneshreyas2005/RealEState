@@ -1,8 +1,44 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
 const PROJECTS = ['ABC Green Valley'];
 const PROPERTY_TYPES = ['2 BHK', '3 BHK'];
 const BUDGETS = ['Below 65 Lakhs', '65 Lakhs', '65 Lakhs - 1 Crore', 'Above 1 Crore'];
+
+/**
+ * Generates a UUID v4 string for enquiry idempotency.
+ */
+function generateEnquiryId() {
+  return crypto.randomUUID();
+}
+
+/**
+ * Safely reads/writes sessionStorage, handling environments where it may be unavailable.
+ */
+function sessionStorageGet(key) {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch (e) {
+    return null;
+  }
+}
+
+function sessionStorageSet(key, value) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch (e) {
+    // sessionStorage unavailable (e.g., private mode); continue without persistence
+  }
+}
+
+function sessionStorageRemove(key) {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch (e) {
+    // sessionStorage unavailable; ignore
+  }
+}
+
+const ENQUIRY_ID_STORAGE_KEY = 'abc_enquiry_id';
 
 export default function EnquiryForm({ onSuccess }) {
   const [formData, setFormData] = useState({
@@ -15,7 +51,17 @@ export default function EnquiryForm({ onSuccess }) {
     propertyType: '2 BHK',
     budget: '65 Lakhs',
     leadSource: 'Web',
-    message: ''
+    message: '',
+  });
+  // enquiryId is persisted in sessionStorage and reused for retries of the same submission
+  const [enquiryId, setEnquiryId] = useState(() => {
+    const existing = sessionStorageGet(ENQUIRY_ID_STORAGE_KEY);
+    if (existing) {
+      return existing;
+    }
+    const newId = generateEnquiryId();
+    sessionStorageSet(ENQUIRY_ID_STORAGE_KEY, newId);
+    return newId;
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -50,6 +96,10 @@ export default function EnquiryForm({ onSuccess }) {
     return Object.keys(newErrors).length === 0;
   };
 
+  const resetEnquiryId = useCallback(() => {
+    setEnquiryId(generateEnquiryId());
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -61,7 +111,7 @@ export default function EnquiryForm({ onSuccess }) {
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, enquiryId })
       });
 
       const data = await response.json();
@@ -240,13 +290,43 @@ export default function EnquiryForm({ onSuccess }) {
             {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-primary w-full py-4 text-lg disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            {submitting ? 'Submitting...' : 'Submit Enquiry'}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              type="submit"
+              disabled={submitting || submitStatus === 'success'}
+              className="btn-primary w-full sm:w-auto py-4 text-lg disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {submitting ? 'Submitting...' : submitStatus === 'success' ? 'Submitted' : 'Submit Enquiry'}
+            </button>
+            {submitStatus === 'success' && (
+              <button
+                type="button"
+                onClick={() => {
+                  sessionStorageRemove(ENQUIRY_ID_STORAGE_KEY);
+                  setFormData({
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    city: 'Pune',
+                    interestedProject: 'ABC Green Valley',
+                    propertyType: '2 BHK',
+                    budget: '65 Lakhs',
+                    leadSource: 'Web',
+                    message: '',
+                  });
+                  const newId = generateEnquiryId();
+                  sessionStorageSet(ENQUIRY_ID_STORAGE_KEY, newId);
+                  setEnquiryId(newId);
+                  setErrors({});
+                  setSubmitStatus(null);
+                }}
+                className="btn-outline w-full sm:w-auto py-4 text-lg"
+              >
+                Start New Enquiry
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </div>
